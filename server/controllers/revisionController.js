@@ -1,9 +1,9 @@
-const mongoose = require("mongoose");
 const Subject = require("../models/Subject");
 const Topic = require("../models/Topic");
 const asyncHandler = require("../utils/asyncHandler");
 const httpError = require("../utils/httpError");
 const createRevisionList = require("../utils/revision");
+const isValidId = require("../utils/id");
 
 const getRevision = asyncHandler(async (req, res) => {
   const subjectId = req.query.subject;
@@ -11,7 +11,7 @@ const getRevision = asyncHandler(async (req, res) => {
   if (typeof subjectId !== "string" || !subjectId) {
     throw httpError(400, "A subject ID is required.");
   }
-  if (!mongoose.isValidObjectId(subjectId)) throw httpError(400, "Invalid subject ID.");
+  if (!isValidId(subjectId)) throw httpError(400, "Invalid subject ID.");
   if (!Number.isFinite(hours) || hours < 0.5 || hours > 24) {
     throw httpError(400, "Hours must be between 0.5 and 24.");
   }

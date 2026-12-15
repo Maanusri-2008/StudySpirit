@@ -1,9 +1,9 @@
-const mongoose = require("mongoose");
 const Subject = require("../models/Subject");
 const Topic = require("../models/Topic");
 const asyncHandler = require("../utils/asyncHandler");
 const httpError = require("../utils/httpError");
 const recalculateUserPlan = require("../utils/recalculatePlan");
+const isValidId = require("../utils/id");
 
 const colorPattern = /^#[\da-f]{6}$/i;
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
@@ -96,7 +96,7 @@ const createSubject = asyncHandler(async (req, res) => {
 });
 
 const updateSubject = asyncHandler(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) throw httpError(400, "Invalid subject ID.");
+  if (!isValidId(req.params.id)) throw httpError(400, "Invalid subject ID.");
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const { errors, updates } = validateSubject(body, true);
   if (Object.keys(errors).length) {
@@ -116,7 +116,7 @@ const updateSubject = asyncHandler(async (req, res) => {
 });
 
 const deleteSubject = asyncHandler(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) throw httpError(400, "Invalid subject ID.");
+  if (!isValidId(req.params.id)) throw httpError(400, "Invalid subject ID.");
 
   const subject = await Subject.findOneAndDelete({ _id: req.params.id, user: req.user.id });
   if (!subject) throw httpError(404, "Subject not found.");

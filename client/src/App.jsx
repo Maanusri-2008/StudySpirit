@@ -7,6 +7,7 @@ import SubjectsPage from "./pages/SubjectsPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import RevisionPage from "./pages/RevisionPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
+import TimerPage from "./pages/TimerPage.jsx";
 import Spinner from "./components/Spinner.jsx";
 
 const ProgressPage = lazy(() => import("./pages/ProgressPage.jsx"));
@@ -31,6 +32,7 @@ export default function App() {
       <Route path="/" element={<ProtectedPage><HomePage /></ProtectedPage>} />
       <Route path="/subjects" element={<ProtectedPage><SubjectsPage /></ProtectedPage>} />
       <Route path="/revision" element={<ProtectedPage><RevisionPage /></ProtectedPage>} />
+      <Route path="/timer" element={<ProtectedPage><TimerPage /></ProtectedPage>} />
       <Route
         path="/progress"
         element={

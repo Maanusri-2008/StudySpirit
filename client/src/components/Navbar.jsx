@@ -6,6 +6,7 @@ const links = [
   { label: "Home", to: "/" },
   { label: "Subjects", to: "/subjects" },
   { label: "Revision", to: "/revision" },
+  { label: "Study timer", to: "/timer" },
   { label: "Progress", to: "/progress" },
   { label: "Profile", to: "/profile" },
 ];

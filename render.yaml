@@ -11,7 +11,11 @@ services:
         value: production
       - key: JWT_SECRET
         generateValue: true
-      - key: MONGO_URI
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
         sync: false
       - key: CLIENT_URL
         sync: false

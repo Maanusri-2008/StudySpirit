@@ -1,16 +1,16 @@
-const mongoose = require("mongoose");
 const Subject = require("../models/Subject");
 const Topic = require("../models/Topic");
 const asyncHandler = require("../utils/asyncHandler");
 const httpError = require("../utils/httpError");
 const recalculateUserPlan = require("../utils/recalculatePlan");
+const isValidId = require("../utils/id");
 
 const difficulties = new Set(["Easy", "Medium", "Hard"]);
 const importances = new Set(["Low", "Medium", "High"]);
 const MAX_BULK_TOPICS = 500;
 
 async function requireOwnedSubject(userId, subjectId) {
-  if (!mongoose.isValidObjectId(subjectId)) throw httpError(400, "Invalid subject ID.");
+  if (!isValidId(subjectId)) throw httpError(400, "Invalid subject ID.");
   const subject = await Subject.findOne({ _id: subjectId, user: userId }).select("_id");
   if (!subject) throw httpError(404, "Subject not found.");
   return subject;
@@ -79,7 +79,7 @@ const createTopicsBulk = asyncHandler(async (req, res) => {
 });
 
 const updateTopic = asyncHandler(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) throw httpError(400, "Invalid topic ID.");
+  if (!isValidId(req.params.id)) throw httpError(400, "Invalid topic ID.");
   const topic = await Topic.findOne({ _id: req.params.id, user: req.user.id });
   if (!topic) throw httpError(404, "Topic not found.");
 
@@ -125,7 +125,7 @@ const updateTopic = asyncHandler(async (req, res) => {
 });
 
 const toggleTopic = asyncHandler(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) throw httpError(400, "Invalid topic ID.");
+  if (!isValidId(req.params.id)) throw httpError(400, "Invalid topic ID.");
   if (typeof req.body?.done !== "boolean") {
     throw httpError(400, "Done must be true or false.");
   }
@@ -139,7 +139,7 @@ const toggleTopic = asyncHandler(async (req, res) => {
 });
 
 const deleteTopic = asyncHandler(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) throw httpError(400, "Invalid topic ID.");
+  if (!isValidId(req.params.id)) throw httpError(400, "Invalid topic ID.");
   const topic = await Topic.findOneAndDelete({ _id: req.params.id, user: req.user.id });
   if (!topic) throw httpError(404, "Topic not found.");
 

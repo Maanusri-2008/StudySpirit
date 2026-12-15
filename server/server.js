@@ -1,7 +1,7 @@
 require("dotenv").config();
 
 const app = require("./app");
-const connectDB = require("./config/db");
+const { connectDB } = require("./config/db");
 
 const port = process.env.PORT ? Number(process.env.PORT) : 5000;
 

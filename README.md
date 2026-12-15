@@ -1,12 +1,12 @@
 # StudySprint
 
-StudySprint is a full-stack study planner for organizing subjects, topics, timetables, revision sessions, and progress. The client is a React/Vite SPA, the API is Express, and MongoDB stores account and study data.
+StudySprint is a full-stack study planner for organizing subjects, topics, timetables, revision sessions, Pomodoro study sessions, and progress. The client is a React/Vite SPA, the API is Express, and Supabase stores account and study data.
 
 ## Requirements
 
 - Node.js 20.19 or newer
 - npm
-- MongoDB locally, or a MongoDB Atlas cluster
+- A Supabase project
 
 ## Local setup
 
@@ -24,7 +24,7 @@ StudySprint is a full-stack study planner for organizing subjects, topics, timet
    cp server/.env.example server/.env
    ```
 
-   Set `MONGO_URI` to your local MongoDB connection string. Replace `JWT_SECRET` with a random value; for example, generate one with `openssl rand -base64 48`.
+   Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` to your Supabase project values. Replace `JWT_SECRET` with a random value; for example, generate one with `openssl rand -base64 48`.
 
 3. If the API URL differs from the default, create `client/.env` from `client/.env.example` and set `VITE_API_URL`.
 
@@ -51,7 +51,9 @@ npm run build
 | --- | --- | --- |
 | `NODE_ENV` | No | Use `development` locally and `production` on Render. |
 | `PORT` | No | API port. Defaults to `5000`; Render supplies this automatically. |
-| `MONGO_URI` | Yes | MongoDB connection string for local MongoDB or Atlas. |
+| `SUPABASE_URL` | Yes | Supabase project URL, such as `https://your-project.supabase.co`. |
+| `SUPABASE_SECRET_KEY` | Yes | Server-only Supabase secret key. Never expose it in the client or commit it. |
+| `SUPABASE_PUBLISHABLE_KEY` | No | Publishable key for future client-side Supabase use. |
 | `JWT_SECRET` | Yes | Private signing secret for session tokens. Use a long, unique random value. |
 | `CLIENT_URL` | Yes for browser access | Exact client origin allowed by CORS, e.g. `http://localhost:5173` or your Vercel URL. Do not include a path. |
 
@@ -61,25 +63,26 @@ npm run build
 | --- | --- | --- |
 | `VITE_API_URL` | No | API base URL including `/api`. Defaults to `http://localhost:5000/api`. |
 
-Never commit `.env` files, production credentials, Atlas connection strings, or real JWT secrets. The checked-in `.env.example` files contain placeholders only.
+Never commit `.env` files or real Supabase/JWT secrets. The checked-in `.env.example` files contain placeholders only.
 
 ## Deployment
 
-### 1. MongoDB Atlas
+### 1. Supabase
 
-1. Create a free-tier Atlas cluster and a database user with a strong, unique password.
-2. Add the network access rule needed for your Render service. Prefer a restricted allowlist where available; if using `0.0.0.0/0` for a Render service without fixed outbound IPs, use a dedicated database user with a strong password and least-privilege access.
-3. Copy the Atlas SRV connection string and replace its database user, password, and database name. URL-encode special characters in the password.
+1. Create a Supabase project.
+2. Open the SQL editor and run `server/migrations/001_supabase.sql`.
+3. Copy the project URL and secret key. Use the publishable key only for browser-side Supabase features.
 
 ### 2. Render API
 
 The root `render.yaml` defines the API service. In Render, create a Blueprint from the repository and provide:
 
-- `MONGO_URI`: the Atlas connection string
+- `SUPABASE_URL`: the Supabase project URL
+- `SUPABASE_SECRET_KEY`: the server-only secret key
 - `CLIENT_URL`: the exact production Vercel origin, such as `https://your-app.vercel.app`
 - `JWT_SECRET`: Render generates a value through the Blueprint; keep it private
 
-The service uses `server/` as its root, installs with `npm ci`, and starts with `npm start`. The server binds to Render’s `PORT`, enables proxy-aware rate limiting in production, and requires `MONGO_URI` and `JWT_SECRET`.
+The service uses `server/` as its root, installs with `npm ci`, and starts with `npm start`. The server binds to Render’s `PORT`, enables proxy-aware rate limiting in production, and requires `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `JWT_SECRET`.
 
 ### 3. Vercel client
 

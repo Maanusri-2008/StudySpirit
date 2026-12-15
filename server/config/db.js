@@ -1,13 +1,28 @@
-const mongoose = require("mongoose");
+const { createClient } = require("@supabase/supabase-js");
 
-async function connectDB() {
-  const mongoUri = process.env.MONGO_URI;
-  if (!mongoUri) {
-    throw new Error("MONGO_URI is required");
+let client;
+
+function getSupabaseClient() {
+  if (client) return client;
+
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !key) {
+    throw new Error("SUPABASE_URL and SUPABASE_SECRET_KEY are required");
   }
 
-  await mongoose.connect(mongoUri);
-  console.log("Connected to MongoDB");
+  const normalizedUrl = url.replace(/\/rest\/v1\/?$/, "").replace(/\/$/, "");
+  client = createClient(normalizedUrl, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return client;
 }
 
-module.exports = connectDB;
+async function connectDB() {
+  const supabase = getSupabaseClient();
+  const { error } = await supabase.from("users").select("id").limit(1);
+  if (error) throw new Error(`Supabase connection failed: ${error.message}`);
+  console.log("Connected to Supabase");
+}
+
+module.exports = { connectDB, getSupabaseClient };

@@ -43,6 +43,13 @@ function Icon({ name, className = "" }) {
         <path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" />
       </>
     ),
+    target: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="5" />
+        <circle cx="12" cy="12" r="1" />
+      </>
+    ),
     warning: (
       <>
         <path d="m10.3 4.3-7 12.1A2 2 0 0 0 5 19.5h14a2 2 0 0 0 1.7-3.1l-7-12.1a2 2 0 0 0-3.4 0Z" />
@@ -83,6 +90,38 @@ function formatToday() {
     month: "long",
     day: "numeric",
   }).format(new Date());
+}
+
+const GOAL_KEY = "studysprint-daily-goal";
+const FOCUS_KEY = "studysprint-daily-focus";
+
+function getLocalDateKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+function loadDailyGoal() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(GOAL_KEY));
+    if (saved && Number.isInteger(saved.target) && saved.target >= 1 && saved.target <= 12) {
+      return saved.target;
+    }
+  } catch {
+    // The goal can use the default if browser storage is unavailable.
+  }
+  return 3;
+}
+
+function loadDailyFocus() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FOCUS_KEY));
+    if (saved?.date === getLocalDateKey() && typeof saved.text === "string") {
+      return saved.text;
+    }
+  } catch {
+    // Daily focus is optional, so storage failures should be harmless.
+  }
+  return "";
 }
 
 function ProgressRing({ value }) {
@@ -150,6 +189,8 @@ export default function DashboardPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [pendingTopics, setPendingTopics] = useState(() => new Set());
+  const [dailyGoal, setDailyGoal] = useState(loadDailyGoal);
+  const [dailyFocus, setDailyFocus] = useState(loadDailyFocus);
   const requestId = useRef(0);
 
   const loadDashboard = useCallback(async (showRefresh = false) => {
@@ -224,6 +265,25 @@ export default function DashboardPage() {
     } catch (error) {
       setRefreshing(false);
       setErrorMessage(getErrorMessage(error, "Couldn't recalculate your plan. Please try again."));
+    }
+  }
+
+  function updateDailyGoal(target) {
+    const nextTarget = Math.max(1, Math.min(12, target));
+    setDailyGoal(nextTarget);
+    try {
+      localStorage.setItem(GOAL_KEY, JSON.stringify({ target: nextTarget }));
+    } catch {
+      setErrorMessage("Your browser couldn’t save the daily goal.");
+    }
+  }
+
+  function updateDailyFocus(text) {
+    setDailyFocus(text);
+    try {
+      localStorage.setItem(FOCUS_KEY, JSON.stringify({ date: getLocalDateKey(), text }));
+    } catch {
+      setErrorMessage("Your browser couldn’t save today’s focus.");
     }
   }
 
@@ -354,6 +414,59 @@ export default function DashboardPage() {
         </section>
 
         <aside className="dashboard-side">
+          <section className="dashboard-panel daily-goal-panel">
+            <div className="panel-heading">
+              <div>
+                <p className="eyebrow">DAILY INTENTION</p>
+                <h2>What matters today?</h2>
+              </div>
+              <span className="panel-icon"><Icon name="target" /></span>
+            </div>
+            <label className="daily-focus-label" htmlFor="daily-focus">
+              Today’s focus
+            </label>
+            <input
+              className="daily-focus-input"
+              id="daily-focus"
+              maxLength="120"
+              onChange={(event) => updateDailyFocus(event.target.value)}
+              placeholder="e.g. Finish the biology chapter"
+              value={dailyFocus}
+            />
+            <div className="daily-goal-copy">
+              <div>
+                <strong>{todayDone} of {dailyGoal}</strong>
+                <span>topics completed</span>
+              </div>
+              <div className="daily-goal-controls" aria-label="Adjust daily topic goal">
+                <button
+                  aria-label="Decrease daily goal"
+                  onClick={() => updateDailyGoal(dailyGoal - 1)}
+                  type="button"
+                >
+                  −
+                </button>
+                <button
+                  aria-label="Increase daily goal"
+                  onClick={() => updateDailyGoal(dailyGoal + 1)}
+                  type="button"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <div
+              className="daily-goal-track"
+              role="progressbar"
+              aria-label="Daily study goal"
+              aria-valuemin="0"
+              aria-valuemax={dailyGoal}
+              aria-valuenow={Math.min(todayDone, dailyGoal)}
+            >
+              <span style={{ width: `${Math.min(100, (todayDone / dailyGoal) * 100)}%` }} />
+            </div>
+          </section>
+
           <section className="dashboard-panel overall-panel">
             <div className="panel-heading">
               <div>
